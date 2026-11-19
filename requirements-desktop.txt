@@ -1,0 +1,7 @@
+-r requirements.txt
+pywebview==6.2.1
+waitress==3.0.2
+PyInstaller==6.22.3
+PySide6==6.12.0
+PySide6-WebEngine==6.12.0.140
+QtPy==2.4.3
