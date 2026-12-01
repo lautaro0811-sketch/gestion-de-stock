@@ -238,7 +238,6 @@ class Proveedor(models.Model):
     )
     numero_documento = models.CharField(
         max_length=20,
-        unique=True,
         verbose_name="Número de documento",
     )
     domicilio = models.CharField(
@@ -256,6 +255,13 @@ class Proveedor(models.Model):
         verbose_name = "Proveedor"
         verbose_name_plural = "Proveedores"
         ordering = ["nombre"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["numero_documento"],
+                condition=models.Q(activo=True),
+                name="uniq_proveedor_numero_documento_activo",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.nombre} ({self.tipo_documento} {self.numero_documento})"
@@ -270,6 +276,18 @@ class Proveedor(models.Model):
                 raise ValidationError({"telefono": "El teléfono debe contener al menos 6 dígitos."})
 
         validar_documento(self.tipo_documento, self.numero_documento)
+
+        if self.activo and self.numero_documento:
+            duplicados = Proveedor.objects.filter(
+                activo=True,
+                numero_documento=self.numero_documento,
+            )
+            if self.pk:
+                duplicados = duplicados.exclude(pk=self.pk)
+            if duplicados.exists():
+                raise ValidationError(
+                    {"numero_documento": "Ya existe un proveedor activo con este número de documento."}
+                )
 
     def save(self, *args, **kwargs):
         if self.numero_documento:

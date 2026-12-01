@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+{% block topbar_title %}Padrón de Proveedores{% endblock %}
+
+{% block content %}
+<div class="product-form-container">
+    <div class="card">
+        <div class="card-header-flex">
+            <h2 class="card-title">{{ titulo }} #{{ proveedor.id }}</h2>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-group">
+                <label class="form-label">Nombre / Razón social *</label>
+                {{ form.nombre }}
+                {% if form.nombre.errors %}
+                    <div class="field-error">{{ form.nombre.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Tipo de documento *</label>
+                {{ form.tipo_documento }}
+                {% if form.tipo_documento.errors %}
+                    <div class="field-error">{{ form.tipo_documento.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">CUIT / DNI *</label>
+                {{ form.numero_documento }}
+                {% if form.numero_documento.errors %}
+                    <div class="field-error">{{ form.numero_documento.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Domicilio</label>
+                {{ form.domicilio }}
+                {% if form.domicilio.errors %}
+                    <div class="field-error">{{ form.domicilio.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Correo Electrónico</label>
+                {{ form.correo }}
+                {% if form.correo.errors %}
+                    <div class="field-error">{{ form.correo.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Teléfono</label>
+                {{ form.telefono }}
+                {% if form.telefono.errors %}
+                    <div class="field-error">{{ form.telefono.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'proveedor_list' %}" class="btn btn-secondary">Cancelar</a>
+                <a href="{% url 'proveedor_desactivar' proveedor.id %}" class="btn btn-danger">Desactivar proveedor</a>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

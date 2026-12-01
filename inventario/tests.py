@@ -1291,6 +1291,32 @@ class ProveedorModelAndFormTest(TestCase):
         self.assertFalse(form_duplicado.is_valid())
         self.assertIn("numero_documento", form_duplicado.errors)
 
+    def test_permite_mismo_documento_si_proveedor_anterior_esta_inactivo(self):
+        Proveedor.objects.create(
+            nombre="Proveedor Viejo",
+            tipo_documento="CUIT",
+            numero_documento="30546689979",
+            activo=False,
+        )
+
+        form = ProveedorForm(data={
+            "nombre": "Proveedor Reactivado",
+            "tipo_documento": "CUIT",
+            "numero_documento": "30-54668997-9",
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+        nuevo = form.save()
+        self.assertTrue(nuevo.activo)
+        self.assertEqual(nuevo.numero_documento, "30546689979")
+
+        form_segundo_activo = ProveedorForm(data={
+            "nombre": "Otro Proveedor Activo",
+            "tipo_documento": "CUIT",
+            "numero_documento": "30-54668997-9",
+        })
+        self.assertFalse(form_segundo_activo.is_valid())
+        self.assertIn("numero_documento", form_segundo_activo.errors)
+
 
 class ProveedorViewsTest(TestCase):
     def setUp(self):
@@ -1404,6 +1430,92 @@ class ProveedorViewsTest(TestCase):
         page_obj2 = response_page2.context["page_obj"]
         self.assertEqual(len(page_obj2), 12)
         self.assertFalse(page_obj2.has_next())
+
+    def test_editar_proveedor_actualiza_datos_y_mantiene_sidebar_activa(self):
+        url_listado = reverse("proveedor_list")
+        listado = self.client.get(url_listado)
+        url_editar = reverse("proveedor_editar", kwargs={"pk": self.proveedor_activo_1.pk})
+        self.assertContains(listado, f'href="{url_editar}"')
+
+        get_resp = self.client.get(url_editar)
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertContains(get_resp, "Distribuidora Norte")
+        self.assertContains(get_resp, 'href="/proveedores/" class="sidebar-link active"')
+
+        post_resp = self.client.post(
+            url_editar,
+            {
+                "nombre": "Distribuidora Norte Renovada",
+                "tipo_documento": "CUIT",
+                "numero_documento": "30-99887766-5",
+                "domicilio": "Av. Nueva 999",
+                "correo": "nuevo@norte.com",
+                "telefono": "1199887766",
+            },
+            follow=True,
+        )
+        self.assertEqual(post_resp.status_code, 200)
+        self.assertContains(post_resp, "Proveedor &#x27;Distribuidora Norte Renovada&#x27; actualizado con éxito.")
+
+        self.proveedor_activo_1.refresh_from_db()
+        self.assertEqual(self.proveedor_activo_1.nombre, "Distribuidora Norte Renovada")
+        self.assertEqual(self.proveedor_activo_1.tipo_documento, "CUIT")
+        self.assertEqual(self.proveedor_activo_1.numero_documento, "30998877665")
+        self.assertEqual(self.proveedor_activo_1.domicilio, "Av. Nueva 999")
+        self.assertEqual(self.proveedor_activo_1.correo, "nuevo@norte.com")
+        self.assertEqual(self.proveedor_activo_1.telefono, "1199887766")
+
+    def test_editar_proveedor_rechaza_cuit_de_otro_proveedor_activo(self):
+        url_editar = reverse("proveedor_editar", kwargs={"pk": self.proveedor_activo_1.pk})
+        response = self.client.post(
+            url_editar,
+            {
+                "nombre": "Distribuidora Norte",
+                "tipo_documento": "CUIT",
+                "numero_documento": "30-54668997-9",
+                "domicilio": "Calle Falsa 123",
+                "correo": "norte@test.com",
+                "telefono": "1144556677",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("numero_documento", response.context["form"].errors)
+        self.proveedor_activo_1.refresh_from_db()
+        self.assertEqual(self.proveedor_activo_1.numero_documento, "20111222")
+
+    def test_editar_proveedor_inactivo_devuelve_404(self):
+        url_editar = reverse("proveedor_editar", kwargs={"pk": self.proveedor_inactivo.pk})
+        response = self.client.get(url_editar)
+        self.assertEqual(response.status_code, 404)
+
+    def test_alta_proveedor_con_cuit_de_proveedor_desactivado(self):
+        url_desactivar = reverse("proveedor_desactivar", kwargs={"pk": self.proveedor_activo_2.pk})
+        self.client.post(url_desactivar)
+        self.proveedor_activo_2.refresh_from_db()
+        self.assertFalse(self.proveedor_activo_2.activo)
+
+        response = self.client.post(
+            reverse("proveedor_list"),
+            {
+                "nombre": "Insumos Fernandez Nuevo",
+                "tipo_documento": "CUIT",
+                "numero_documento": "30-54668997-9",
+                "domicilio": "Av. Libertador 2000",
+                "correo": "nuevo@fernandez.com",
+                "telefono": "1177665544",
+            },
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Proveedor &#x27;Insumos Fernandez Nuevo&#x27; registrado con éxito.")
+
+        activos = Proveedor.objects.filter(numero_documento="30546689979", activo=True)
+        self.assertEqual(activos.count(), 1)
+        self.assertEqual(activos.first().nombre, "Insumos Fernandez Nuevo")
+        self.assertEqual(
+            Proveedor.objects.filter(numero_documento="30546689979").count(),
+            2,
+        )
 
 
 class PedidosServicesTest(TestCase):

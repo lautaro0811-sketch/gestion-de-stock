@@ -164,6 +164,13 @@ class ProveedorForm(forms.ModelForm):
         num_limpio = "".join(c for c in str(num) if c.isdigit())
         if not num_limpio:
             raise forms.ValidationError("El número de documento debe contener al menos un dígito.")
+
+        duplicados = Proveedor.objects.filter(activo=True, numero_documento=num_limpio)
+        if self.instance and self.instance.pk:
+            duplicados = duplicados.exclude(pk=self.instance.pk)
+        if duplicados.exists():
+            raise forms.ValidationError("Ya existe un proveedor activo con este número de documento.")
+
         return num_limpio
 
     def clean_telefono(self):

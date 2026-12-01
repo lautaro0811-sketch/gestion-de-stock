@@ -10,6 +10,9 @@
     </div>
     <form method="post">
         {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
         <div class="form-grid-row">
             <div class="form-group">
                 <label class="form-label">Nombre / Razón social *</label>
@@ -99,6 +102,7 @@
                     <td>{{ p.correo|default:"-" }}</td>
                     <td>{{ p.telefono|default:"-" }}</td>
                     <td class="text-nowrap">
+                        <a href="{% url 'proveedor_editar' p.id %}" class="btn btn-soft-primary btn-sm" title="Editar proveedor">Editar</a>
                         <a href="{% url 'proveedor_desactivar' p.id %}" class="btn btn-secondary btn-sm" title="Dar de baja proveedor">Desactivar</a>
                     </td>
                 </tr>

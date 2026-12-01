@@ -308,6 +308,24 @@ def proveedor_list_crear(request):
     )
 
 
+def proveedor_editar(request, pk):
+    proveedor = get_object_or_404(Proveedor, pk=pk, activo=True)
+    if request.method == "POST":
+        form = ProveedorForm(request.POST, instance=proveedor)
+        if form.is_valid():
+            proveedor = form.save()
+            messages.success(request, f"Proveedor '{proveedor.nombre}' actualizado con éxito.")
+            return redirect("proveedor_list")
+    else:
+        form = ProveedorForm(instance=proveedor)
+
+    return render(
+        request,
+        "inventario/proveedor_form.html",
+        {"form": form, "proveedor": proveedor, "titulo": "Editar Proveedor"},
+    )
+
+
 def proveedor_desactivar(request, pk):
     proveedor = get_object_or_404(Proveedor, pk=pk, activo=True)
     if request.method == "POST":
