@@ -558,8 +558,6 @@ dialog#modalCategoria {
 dialog#modalProducto::backdrop,
 dialog#modalCategoria::backdrop {
     background: var(--color-backdrop);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(2px);
 }
 
 /* Utilidades */

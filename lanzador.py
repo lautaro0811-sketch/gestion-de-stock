@@ -6,6 +6,7 @@ import threading
 import time
 import traceback
 os.environ["QT_API"] = "pyside6"
+os.environ["WEBVIEW_BACKEND"] = "edge"
 import webview
 from waitress import serve
 
@@ -38,12 +39,21 @@ except Exception:
 # 3. Migrar base de datos a AppData para persistencia entre actualizaciones
 if getattr(sys, "frozen", False):
     db_appdata = os.path.join(appdata_dir, "db.sqlite3")
-    db_local = os.path.join(EXE_DIR, "db.sqlite3")
-    if not os.path.exists(db_appdata) and os.path.exists(db_local):
-        try:
-            shutil.copy2(db_local, db_appdata)
-        except Exception:
-            pass
+    if not os.path.exists(db_appdata):
+        db_legacy_paths = (
+            os.path.join(BASE_DIR, "db.sqlite3"),
+            os.path.join(EXE_DIR, "db.sqlite3"),
+        )
+        for db_local in db_legacy_paths:
+            if os.path.isfile(db_local):
+                try:
+                    shutil.copy2(db_local, db_appdata)
+                except OSError as exc:
+                    with open(log_file_path, "a", encoding="utf-8") as f:
+                        f.write(f"[ERROR DB]: No se pudo migrar la base a AppData: {exc}\n")
+                    raise RuntimeError("No se pudo migrar la base de datos a AppData") from exc
+                break
+    os.environ["CONTROLSTOCK_DB_PATH"] = db_appdata
 
 # 4. Configurar entorno Django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
@@ -85,6 +95,26 @@ def iniciar_servidor(puerto):
             traceback.print_exc(file=f)
 
 
+def configurar_descargas_qt():
+    from webview.platforms import qt
+
+    def guardar_descarga(self, download):
+        nombre = download.downloadFileName()
+        if not nombre:
+            nombre = qt.QtCore.QFileInfo(download.url().path()).fileName()
+        extension = qt.QtCore.QFileInfo(nombre).suffix()
+        filtro = f"*.{extension}" if extension else ""
+        ruta, _ = qt.QFileDialog.getSaveFileName(
+            self, self.localization["global.saveFile"], nombre, filtro
+        )
+        if ruta:
+            download.setDownloadDirectory(os.path.dirname(ruta))
+            download.setDownloadFileName(os.path.basename(ruta))
+            download.accept()
+
+    qt.BrowserView.on_download_requested = guardar_descarga
+
+
 def main():
     # 5. Aplicar migraciones (creará DB en AppData si corresponde)
     try:
@@ -108,6 +138,8 @@ def main():
         min_size=(960, 640),
         confirm_close=False,
     )
+    webview.settings["ALLOW_DOWNLOADS"] = True
+    configurar_descargas_qt()
     webview.start(gui='qt')
 
 if __name__ == "__main__":

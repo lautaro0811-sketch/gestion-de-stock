@@ -1,6 +1,6 @@
 # Base de datos SQLite local
-# *.sqlite3
-# db.sqlite3
+*.sqlite3
+db.sqlite3
 
 # Agentes
 .agents/
@@ -17,6 +17,13 @@ __pycache__/
 *.pyc
 *.py[cod]
 *$py.class
+
+# Build / empaquetado / archivos estáticos compilados
+build/
+dist/
+staticfiles/
+*.zip
+lanzador.spec
 
 # Configuración local de editores
 .vscode/
