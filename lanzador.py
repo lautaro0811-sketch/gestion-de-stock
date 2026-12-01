@@ -131,7 +131,7 @@ def main():
     # 7. Lanzar la ventana nativa de PyWebView
     url = f"http://127.0.0.1:{puerto}/"
     webview.create_window(
-        title="Sistema de Control de Stock",
+        title="BriBur - Sistema de Control de Stock",
         url=url,
         width=1280,
         height=800,

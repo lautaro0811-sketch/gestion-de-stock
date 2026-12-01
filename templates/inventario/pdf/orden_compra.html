@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -134,8 +135,17 @@
     <table class="header-table">
         <tr>
             <td>
-                <h1>ORDEN DE COMPRA</h1>
-                <div class="document-number">{{ orden.numero_operacion }}</div>
+                <table>
+                    <tr>
+                        <td style="width: 78px; padding: 0 10px 0 0; vertical-align: middle;">
+                            <img src="{% static 'img/logo_bribur.jpg' %}" alt="BriBur" width="68">
+                        </td>
+                        <td style="padding: 0; vertical-align: middle;">
+                            <h1>ORDEN DE COMPRA</h1>
+                            <div class="document-number">{{ orden.numero_operacion }}</div>
+                        </td>
+                    </tr>
+                </table>
             </td>
             <td class="document-meta">
                 <div><strong>Fecha:</strong> {{ orden.fecha|date:"d/m/Y" }}</div>
@@ -149,9 +159,11 @@
                 <td>
                     <h2>Comprador</h2>
                     <div class="party-title">Datos de la empresa</div>
-                    <div><strong>[Nombre de tu Empresa]</strong></div>
-                    <div>CUIT: [CUIT de tu Empresa]</div>
-                    <div>[Dirección de Entrega]</div>
+                    <div><strong>SILVA ALBERTO (BRIBUR)</strong></div>
+                    <div>Distribuidora de artículos de limpieza</div>
+                    <div>CUIT: 20-28519800-4</div>
+                    <div>Dirección de entrega: 71 N 935</div>
+                    <div>Tel: 2216374122 · brilloburbuja@gmail.com</div>
                 </td>
                 <td>
                     <h2>Proveedor</h2>

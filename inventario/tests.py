@@ -1961,6 +1961,13 @@ class OrdenesCompraServicesTest(TestCase):
 
     def test_orden_compra_pdf_view_retorna_pdf_descargable(self):
         orden = self.crear_orden()
+        html = render_to_string("inventario/pdf/orden_compra.html", {"orden": orden})
+        self.assertIn("SILVA ALBERTO (BRIBUR)", html)
+        self.assertIn("20-28519800-4", html)
+        self.assertIn("71 N 935", html)
+        self.assertIn("2216374122", html)
+        self.assertIn("brilloburbuja@gmail.com", html)
+        self.assertIn("logo_bribur.jpg", html)
 
         response = self.client.get(
             reverse("orden_compra_pdf", kwargs={"pk": orden.pk})
@@ -2298,6 +2305,15 @@ class PedidosViewsAndFormsTest(TestCase):
             cliente_id=self.cliente.id,
             items_data=[{"producto_id": self.producto.id, "cantidad": 2}],
         )
+
+        remito_html = render_to_string("inventario/pdf/remito_v2.html", {"pedido": pedido})
+        self.assertIn("BRIBUR", remito_html)
+        self.assertIn("SILVA ALBERTO", remito_html)
+        self.assertIn("20-28519800-4", remito_html)
+        self.assertIn("71 N 935", remito_html)
+        self.assertIn("2216374122", remito_html)
+        self.assertIn("brilloburbuja@gmail.com", remito_html)
+        self.assertIn("logo_bribur.jpg", remito_html)
 
         with patch(
             "inventario.views.render_to_string", wraps=render_to_string
