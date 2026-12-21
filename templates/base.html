@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Control de Inventario{% endblock %} | BriBur</title>
     <link rel="icon" type="image/jpeg" href="{% static 'img/logo_bribur.jpg' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=7">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=21">
 </head>
 <body>
     <div class="app-layout">
@@ -30,7 +30,7 @@
                 <a href="{% url 'movimiento_historial' %}" class="sidebar-link {% if request.resolver_match.url_name == 'movimiento_historial' %}active{% endif %}">
                     📋 Historial
                 </a>
-                <a href="{% url 'cliente_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'cliente_list' %}active{% endif %}">
+                <a href="{% url 'cliente_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'cliente_list' or request.resolver_match.url_name == 'cliente_editar' or request.resolver_match.url_name == 'cliente_desactivar' %}active{% endif %}">
                     👥 Clientes
                 </a>
                 <a href="{% url 'proveedor_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'proveedor_list' or request.resolver_match.url_name == 'proveedor_editar' or request.resolver_match.url_name == 'proveedor_desactivar' %}active{% endif %}">

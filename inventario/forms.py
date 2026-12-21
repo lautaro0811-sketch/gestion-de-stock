@@ -63,7 +63,7 @@ class CategoriaForm(forms.ModelForm):
 class ClienteForm(forms.ModelForm):
     tipo_documento = forms.ChoiceField(
         choices=[("", "Seleccionar..."), ("DNI", "DNI"), ("CUIT", "CUIT")],
-        required=True,
+        required=False,
         label="Tipo de documento",
         widget=forms.Select(attrs={"class": "form-control"}),
     )
@@ -97,6 +97,8 @@ class ClienteForm(forms.ModelForm):
 
     def clean_numero_documento(self):
         num = self.cleaned_data.get("numero_documento", "")
+        if not num:
+            return None
         num_limpio = "".join(c for c in str(num) if c.isdigit())
         if not num_limpio:
             raise forms.ValidationError("El número de documento debe contener al menos un dígito.")
@@ -116,7 +118,7 @@ class ClienteForm(forms.ModelForm):
         tipo = cleaned_data.get("tipo_documento")
         numero = cleaned_data.get("numero_documento")
 
-        if tipo and numero:
+        if tipo or numero:
             try:
                 validar_documento(tipo, numero)
             except ValidationError as error:
@@ -127,7 +129,7 @@ class ClienteForm(forms.ModelForm):
 class ProveedorForm(forms.ModelForm):
     tipo_documento = forms.ChoiceField(
         choices=[("", "Seleccionar..."), ("DNI", "DNI"), ("CUIT", "CUIT")],
-        required=True,
+        required=False,
         label="Tipo de documento",
         widget=forms.Select(attrs={"class": "form-control"}),
     )
@@ -161,6 +163,8 @@ class ProveedorForm(forms.ModelForm):
 
     def clean_numero_documento(self):
         num = self.cleaned_data.get("numero_documento", "")
+        if not num:
+            return None
         num_limpio = "".join(c for c in str(num) if c.isdigit())
         if not num_limpio:
             raise forms.ValidationError("El número de documento debe contener al menos un dígito.")
@@ -187,7 +191,7 @@ class ProveedorForm(forms.ModelForm):
         tipo = cleaned_data.get("tipo_documento")
         numero = cleaned_data.get("numero_documento")
 
-        if tipo and numero:
+        if tipo or numero:
             try:
                 validar_documento(tipo, numero)
             except ValidationError as error:

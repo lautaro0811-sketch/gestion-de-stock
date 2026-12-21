@@ -208,7 +208,16 @@ class Cliente(models.Model):
     def clean(self):
         super().clean()
         if self.numero_documento:
-            self.numero_documento = "".join(c for c in str(self.numero_documento) if c.isdigit())
+            numero_limpio = "".join(c for c in str(self.numero_documento) if c.isdigit())
+            if not numero_limpio:
+                raise ValidationError(
+                    {"numero_documento": "El número de documento debe contener al menos un dígito."}
+                )
+            self.numero_documento = numero_limpio
+        else:
+            self.numero_documento = None
+        if not self.tipo_documento:
+            self.tipo_documento = None
         if self.telefono:
             self.telefono = "".join(c for c in str(self.telefono) if c.isdigit())
             if len(self.telefono) < 6:
@@ -218,7 +227,13 @@ class Cliente(models.Model):
 
     def save(self, *args, **kwargs):
         if self.numero_documento:
-            self.numero_documento = "".join(c for c in str(self.numero_documento) if c.isdigit())
+            self.numero_documento = (
+                "".join(c for c in str(self.numero_documento) if c.isdigit()) or None
+            )
+        else:
+            self.numero_documento = None
+        if not self.tipo_documento:
+            self.tipo_documento = None
         if self.telefono:
             self.telefono = "".join(c for c in str(self.telefono) if c.isdigit())
         super().save(*args, **kwargs)
@@ -234,10 +249,14 @@ class Proveedor(models.Model):
     tipo_documento = models.CharField(
         max_length=10,
         choices=TIPO_DOC_CHOICES,
+        null=True,
+        blank=True,
         verbose_name="Tipo de documento",
     )
     numero_documento = models.CharField(
         max_length=20,
+        null=True,
+        blank=True,
         verbose_name="Número de documento",
     )
     domicilio = models.CharField(
@@ -264,12 +283,23 @@ class Proveedor(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.nombre} ({self.tipo_documento} {self.numero_documento})"
+        if self.tipo_documento and self.numero_documento:
+            return f"{self.nombre} ({self.tipo_documento} {self.numero_documento})"
+        return self.nombre
 
     def clean(self):
         super().clean()
         if self.numero_documento:
-            self.numero_documento = "".join(c for c in str(self.numero_documento) if c.isdigit())
+            numero_limpio = "".join(c for c in str(self.numero_documento) if c.isdigit())
+            if not numero_limpio:
+                raise ValidationError(
+                    {"numero_documento": "El número de documento debe contener al menos un dígito."}
+                )
+            self.numero_documento = numero_limpio
+        else:
+            self.numero_documento = None
+        if not self.tipo_documento:
+            self.tipo_documento = None
         if self.telefono:
             self.telefono = "".join(c for c in str(self.telefono) if c.isdigit())
             if len(self.telefono) < 6:
@@ -291,7 +321,13 @@ class Proveedor(models.Model):
 
     def save(self, *args, **kwargs):
         if self.numero_documento:
-            self.numero_documento = "".join(c for c in str(self.numero_documento) if c.isdigit())
+            self.numero_documento = (
+                "".join(c for c in str(self.numero_documento) if c.isdigit()) or None
+            )
+        else:
+            self.numero_documento = None
+        if not self.tipo_documento:
+            self.tipo_documento = None
         if self.telefono:
             self.telefono = "".join(c for c in str(self.telefono) if c.isdigit())
         super().save(*args, **kwargs)

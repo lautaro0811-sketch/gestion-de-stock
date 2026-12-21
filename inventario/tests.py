@@ -144,6 +144,14 @@ class ProductoListPaginacionTest(TestCase):
         self.assertContains(response, "document.getElementById('modalProducto').showModal()")
         self.assertContains(response, "document.getElementById('modalCategoria').showModal()")
 
+    def test_producto_invalido_mantiene_abierto_el_modal(self):
+        response = self.client.post(reverse("producto_crear"), {})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "inventario/producto_list.html")
+        self.assertTrue(response.context["producto_form"].errors)
+        self.assertContains(response, "document.getElementById('modalProducto').showModal();")
+
     def test_paginacion_segunda_pagina_10_elementos(self):
         response = self.client.get(reverse("producto_list"), {"page": 2})
         self.assertEqual(response.status_code, 200)
@@ -894,8 +902,36 @@ class CategoriaViewsTest(TestCase):
         self.assertRedirects(response, reverse("producto_list"))
         self.assertTrue(Categoria.objects.filter(nombre="Categoría rápida").exists())
 
+    def test_categoria_invalida_mantiene_abierto_el_modal(self):
+        response = self.client.post(
+            reverse("categoria_list"),
+            {
+                "nombre": self.cat_active.nombre,
+                "next": reverse("producto_list"),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "inventario/producto_list.html")
+        self.assertIn("nombre", response.context["categoria_form"].errors)
+        self.assertContains(response, "document.getElementById('modalCategoria').showModal();")
+
 
 class ClienteModelAndFormTest(TestCase):
+    def test_datos_opcionales_y_documento_vacio(self):
+        for nombre in ("Cliente sin datos", "Otro cliente sin datos"):
+            form = ClienteForm(data={"nombre": nombre})
+            self.assertTrue(form.is_valid(), form.errors)
+            cliente = form.save()
+            self.assertIsNone(cliente.tipo_documento)
+            self.assertIsNone(cliente.numero_documento)
+
+        form_documento_invalido = ClienteForm(
+            data={"nombre": "Cliente documento inválido", "numero_documento": "---"}
+        )
+        self.assertFalse(form_documento_invalido.is_valid())
+        self.assertIn("numero_documento", form_documento_invalido.errors)
+
     def test_dni_7_y_8_digitos_aceptado_en_modelo_y_normalizado(self):
         # DNI 7 dígitos
         c7 = Cliente(
@@ -1135,6 +1171,17 @@ class ClienteViewsTest(TestCase):
         self.assertEqual(cliente.domicilio, "San Martín 450")
         self.assertTrue(cliente.activo)
 
+    def test_alta_cliente_solo_exige_nombre(self):
+        response = self.client.post(
+            reverse("cliente_list"),
+            {"nombre": "Cliente básico"},
+        )
+
+        self.assertRedirects(response, reverse("cliente_list"))
+        cliente = Cliente.objects.get(nombre="Cliente básico")
+        self.assertIsNone(cliente.tipo_documento)
+        self.assertIsNone(cliente.numero_documento)
+
     def test_listado_solo_muestra_clientes_activos(self):
         url = reverse("cliente_list")
         response = self.client.get(url)
@@ -1147,6 +1194,46 @@ class ClienteViewsTest(TestCase):
         self.assertContains(response, "DNI 20111222")
         self.assertContains(response, "CUIT 30546689979")
         self.assertContains(response, "Calle Falsa 123")
+
+    def test_editar_cliente_actualiza_datos_y_muestra_en_listado(self):
+        url_listado = reverse("cliente_list")
+        url_editar = reverse("cliente_editar", kwargs={"pk": self.cliente_activo_1.pk})
+        listado = self.client.get(url_listado)
+        self.assertContains(listado, f'href="{url_editar}"')
+
+        get_response = self.client.get(url_editar)
+        self.assertEqual(get_response.status_code, 200)
+        self.assertContains(get_response, "Carlos Gomez")
+        self.assertContains(get_response, 'href="/clientes/" class="sidebar-link active"')
+
+        post_response = self.client.post(
+            url_editar,
+            {
+                "nombre": "Carlos Gomez Actualizado",
+                "tipo_documento": "DNI",
+                "numero_documento": "20.111.222",
+                "domicilio": "Av. Nueva 456",
+                "correo": "carlos.nuevo@test.com",
+                "telefono": "1199887766",
+            },
+            follow=True,
+        )
+        self.assertEqual(post_response.status_code, 200)
+        self.assertContains(
+            post_response,
+            "Cliente &#x27;Carlos Gomez Actualizado&#x27; actualizado con éxito.",
+        )
+
+        self.cliente_activo_1.refresh_from_db()
+        self.assertEqual(self.cliente_activo_1.nombre, "Carlos Gomez Actualizado")
+        self.assertEqual(self.cliente_activo_1.numero_documento, "20111222")
+        self.assertEqual(self.cliente_activo_1.domicilio, "Av. Nueva 456")
+        self.assertEqual(self.cliente_activo_1.correo, "carlos.nuevo@test.com")
+        self.assertEqual(self.cliente_activo_1.telefono, "1199887766")
+
+    def test_editar_cliente_inactivo_devuelve_404(self):
+        url = reverse("cliente_editar", kwargs={"pk": self.cliente_inactivo.pk})
+        self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_busqueda_por_documento_exacto_y_con_formato(self):
         url = reverse("cliente_list")
@@ -1221,6 +1308,21 @@ class ClienteViewsTest(TestCase):
 
 
 class ProveedorModelAndFormTest(TestCase):
+    def test_datos_opcionales_y_documento_vacio(self):
+        for nombre in ("Proveedor sin datos", "Otro proveedor sin datos"):
+            form = ProveedorForm(data={"nombre": nombre})
+            self.assertTrue(form.is_valid(), form.errors)
+            proveedor = form.save()
+            self.assertIsNone(proveedor.tipo_documento)
+            self.assertIsNone(proveedor.numero_documento)
+            self.assertEqual(str(proveedor), nombre)
+
+        form_documento_invalido = ProveedorForm(
+            data={"nombre": "Proveedor documento inválido", "numero_documento": "---"}
+        )
+        self.assertFalse(form_documento_invalido.is_valid())
+        self.assertIn("numero_documento", form_documento_invalido.errors)
+
     def test_dni_7_y_8_digitos_y_cuit_de_11_aceptados(self):
         proveedor_dni_7 = Proveedor(
             nombre="Proveedor DNI 7",
@@ -1364,6 +1466,17 @@ class ProveedorViewsTest(TestCase):
         self.assertEqual(proveedor.nombre, "Lucía Insumos")
         self.assertEqual(proveedor.tipo_documento, "DNI")
         self.assertTrue(proveedor.activo)
+
+    def test_alta_proveedor_solo_exige_nombre(self):
+        response = self.client.post(
+            reverse("proveedor_list"),
+            {"nombre": "Proveedor básico"},
+        )
+
+        self.assertRedirects(response, reverse("proveedor_list"))
+        proveedor = Proveedor.objects.get(nombre="Proveedor básico")
+        self.assertIsNone(proveedor.tipo_documento)
+        self.assertIsNone(proveedor.numero_documento)
 
     def test_listado_solo_muestra_proveedores_activos(self):
         response = self.client.get(reverse("proveedor_list"))
@@ -2153,12 +2266,12 @@ class PedidosViewsAndFormsTest(TestCase):
             self.producto.id,
         )
 
-    def test_pedido_form_contiene_link_nuevo_cliente_en_otra_pestana(self):
+    def test_pedido_form_contiene_link_nuevo_cliente_en_la_misma_pestana(self):
         response = self.client.get(reverse("pedido_crear"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f'href="{reverse("cliente_list")}"')
-        self.assertContains(response, 'target="_blank" rel="noopener"')
+        self.assertNotContains(response, 'target="_blank"')
         self.assertContains(response, "+ Nuevo Cliente")
 
     def test_pedido_crear_view_post_exitoso(self):

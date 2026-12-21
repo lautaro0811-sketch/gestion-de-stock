@@ -149,7 +149,7 @@ body {
     display: flex;
     flex-direction: column;
     padding: 18px 12px;
-    gap: 4px;
+    gap: 8px;
 }
 
 .sidebar-link {
@@ -216,7 +216,7 @@ body {
 
 .card-header-flex {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     margin-bottom: 20px;
     flex-wrap: wrap;
@@ -414,12 +414,26 @@ th, td {
 
 td.acciones-col {
     display: flex;
-    min-width: 140px;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 8px;
     align-items: center;
     justify-content: flex-start;
-    white-space: nowrap;
+    padding: 8px 2px;
     border-bottom: none;
+}
+
+td.acciones-col .btn-sm {
+    padding: 4px 1px;
+    font-size: 0.72rem;
+}
+
+.catalog-table th:not(:first-child),
+.catalog-table td:not(:first-child) {
+    padding: 10px 8px;
+}
+
+.catalog-table td.acciones-col {
+    padding: 8px 2px;
 }
 
 tbody td {
@@ -430,20 +444,27 @@ tbody td {
     table-layout: fixed;
 }
 
-.catalog-name-col { width: 23%; }
-.catalog-category-col { width: 14%; }
-.catalog-price-col { width: 13%; }
-.catalog-minimum-col { width: 10%; }
-.catalog-stock-col { width: 12%; }
+.catalog-name-col { width: 27%; }
+.catalog-category-col { width: 12%; }
+.catalog-price-col { width: 12%; }
+.catalog-minimum-col { width: 8%; }
+.catalog-stock-col { width: 9%; }
 .catalog-status-col { width: 10%; }
-.catalog-actions-col { width: 18%; }
+.catalog-actions-col { width: 22%; }
 
-.product-name,
 .product-description {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.product-name {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 0.84rem;
+    line-height: 1.35;
+    white-space: normal;
 }
 
 .product-description {

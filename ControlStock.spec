@@ -1,5 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 
+import os
+
 
 a = Analysis(
     ['lanzador.py'],
@@ -42,6 +44,7 @@ exe = EXE(
     [],
     exclude_binaries=True,
     name='ControlStock',
+    icon=os.path.join(SPECPATH, 'static', 'img', 'BribBur.ico'),
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

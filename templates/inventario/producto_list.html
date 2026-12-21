@@ -159,6 +159,9 @@
         </form>
     </div>
 </dialog>
+{% if producto_form.errors %}
+<script>document.getElementById('modalProducto').showModal();</script>
+{% endif %}
 
 <dialog id="modalCategoria" aria-labelledby="modal-categoria-titulo">
     <div class="card">
@@ -184,4 +187,7 @@
         </form>
     </div>
 </dialog>
+{% if categoria_form.errors %}
+<script>document.getElementById('modalCategoria').showModal();</script>
+{% endif %}
 {% endblock %}
