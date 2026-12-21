@@ -12,9 +12,22 @@ El sistema fue desarrollado con **Python** y **Django**, utilizando **SQLite** c
 
 La versión online reproduce prácticamente todas las funcionalidades de la aplicación entregada al cliente y se utiliza como entorno de demostración y testeo.
 
-<!-- Puedes agregar una captura de pantalla aquí cuando la tengas:
-![Captura de pantalla del sistema](ruta/a/tu/captura.png)
--->
+## Capturas de pantalla
+
+### Control de Inventario
+![Control de Inventario](docs/images/inventario.png)
+
+### Alta de Producto
+![Nuevo Producto](docs/images/nuevo-producto.png)
+
+### Registro de Nueva Venta
+![Registrar Nueva Venta](docs/images/nueva-venta.png)
+
+### Historial de Ventas
+![Historial de Ventas](docs/images/ventas.png)
+
+### Caja y Flujo de Efectivo
+![Caja y Flujo de Efectivo](docs/images/caja.png)
 
 ---
 
