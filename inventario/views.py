@@ -59,6 +59,14 @@ from .services import (
 
 # --- PRODUCTOS ---
 def producto_list(request):
+    return render(
+        request,
+        "inventario/producto_list.html",
+        _producto_list_context(request),
+    )
+
+
+def _producto_list_context(request, producto_form=None, categoria_form=None):
     query = request.GET.get("q", "").strip()
     categoria_id = request.GET.get("categoria", "").strip()
     solo_stock_bajo = request.GET.get("stock_bajo") == "1"
@@ -94,22 +102,18 @@ def producto_list(request):
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
-    return render(
-        request,
-        "inventario/producto_list.html",
-        {
-            "productos": page_obj,
-            "page_obj": page_obj,
-            "categorias": categorias,
-            "query": query,
-            "categoria_seleccionada": categoria_id,
-            "solo_stock_bajo": solo_stock_bajo,
-            "orden": orden,
-            "dir": dir_param,
-            "producto_form": ProductoForm(),
-            "categoria_form": CategoriaForm(),
-        },
-    )
+    return {
+        "productos": page_obj,
+        "page_obj": page_obj,
+        "categorias": categorias,
+        "query": query,
+        "categoria_seleccionada": categoria_id,
+        "solo_stock_bajo": solo_stock_bajo,
+        "orden": orden,
+        "dir": dir_param,
+        "producto_form": producto_form if producto_form is not None else ProductoForm(),
+        "categoria_form": categoria_form if categoria_form is not None else CategoriaForm(),
+    }
 
 
 
@@ -137,7 +141,18 @@ def producto_crear(request):
     else:
         form = ProductoCrearForm()
 
-    return render(request, "inventario/producto_form.html", {"form": form, "titulo": "Nuevo Producto"})
+    if request.method == "POST":
+        return render(
+            request,
+            "inventario/producto_list.html",
+            _producto_list_context(request, producto_form=form),
+        )
+
+    return render(
+        request,
+        "inventario/producto_form.html",
+        {"form": form, "titulo": "Nuevo Producto"},
+    )
 
 
 @require_POST
@@ -212,6 +227,13 @@ def categoria_list_crear(request):
         form = CategoriaForm()
 
     # Annotate each category with count of active products
+    if request.POST.get("next") == reverse("producto_list"):
+        return render(
+            request,
+            "inventario/producto_list.html",
+            _producto_list_context(request, categoria_form=form),
+        )
+
     categorias = Categoria.objects.annotate(
         productos_activos=Count('productos', filter=Q(productos__activo=True))
     )
@@ -260,6 +282,24 @@ def cliente_list_crear(request):
     )
 
 
+def cliente_editar(request, pk):
+    cliente = get_object_or_404(Cliente, pk=pk, activo=True)
+    if request.method == "POST":
+        form = ClienteForm(request.POST, instance=cliente)
+        if form.is_valid():
+            cliente = form.save()
+            messages.success(request, f"Cliente '{cliente.nombre}' actualizado con éxito.")
+            return redirect("cliente_list")
+    else:
+        form = ClienteForm(instance=cliente)
+
+    return render(
+        request,
+        "inventario/cliente_form.html",
+        {"form": form, "cliente": cliente, "titulo": "Editar Cliente"},
+    )
+
+
 def cliente_desactivar(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk, activo=True)
     if request.method == "POST":
@@ -305,6 +345,24 @@ def proveedor_list_crear(request):
             "form": form,
             "query": query,
         },
+    )
+
+
+def proveedor_editar(request, pk):
+    proveedor = get_object_or_404(Proveedor, pk=pk, activo=True)
+    if request.method == "POST":
+        form = ProveedorForm(request.POST, instance=proveedor)
+        if form.is_valid():
+            proveedor = form.save()
+            messages.success(request, f"Proveedor '{proveedor.nombre}' actualizado con éxito.")
+            return redirect("proveedor_list")
+    else:
+        form = ProveedorForm(instance=proveedor)
+
+    return render(
+        request,
+        "inventario/proveedor_form.html",
+        {"form": form, "proveedor": proveedor, "titulo": "Editar Proveedor"},
     )
 
 

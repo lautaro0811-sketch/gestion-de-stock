@@ -10,6 +10,9 @@
     </div>
     <form method="post">
         {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
         <div class="form-grid-row">
             <div class="form-group">
                 <label class="form-label">Nombre / Razón social *</label>
@@ -19,14 +22,14 @@
                 {% endif %}
             </div>
             <div class="form-group">
-                <label class="form-label">Tipo de documento *</label>
+                <label class="form-label">Tipo de documento</label>
                 {{ form.tipo_documento }}
                 {% if form.tipo_documento.errors %}
                     <div class="field-error">{{ form.tipo_documento.errors.0 }}</div>
                 {% endif %}
             </div>
             <div class="form-group">
-                <label class="form-label">CUIT / DNI *</label>
+                <label class="form-label">CUIT / DNI</label>
                 {{ form.numero_documento }}
                 {% if form.numero_documento.errors %}
                     <div class="field-error">{{ form.numero_documento.errors.0 }}</div>
@@ -94,11 +97,12 @@
                 <tr class="row-normal">
                     <td><strong>#{{ p.id }}</strong></td>
                     <td><strong>{{ p.nombre }}</strong></td>
-                    <td>{{ p.tipo_documento }} {{ p.numero_documento }}</td>
+                    <td>{% if p.tipo_documento and p.numero_documento %}{{ p.tipo_documento }} {{ p.numero_documento }}{% else %}-{% endif %}</td>
                     <td>{{ p.domicilio|default:"-" }}</td>
                     <td>{{ p.correo|default:"-" }}</td>
                     <td>{{ p.telefono|default:"-" }}</td>
                     <td class="text-nowrap">
+                        <a href="{% url 'proveedor_editar' p.id %}" class="btn btn-soft-primary btn-sm" title="Editar proveedor">Editar</a>
                         <a href="{% url 'proveedor_desactivar' p.id %}" class="btn btn-secondary btn-sm" title="Dar de baja proveedor">Desactivar</a>
                     </td>
                 </tr>

@@ -162,13 +162,13 @@ class Command(BaseCommand):
             numero = doc.replace("-", "")
             prov, _ = Proveedor.objects.get_or_create(
                 numero_documento=numero,
+                activo=True,
                 defaults={
                     "nombre": nombre,
                     "tipo_documento": "CUIT",
                     "domicilio": dom,
                     "correo": f"ventas@prov{i}.com.ar",
                     "telefono": f"11-4820-{2000 + i}",
-                    "activo": True,
                 },
             )
             proveedores.append(prov)

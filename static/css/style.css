@@ -100,7 +100,7 @@ body {
 }
 
 .sidebar-brand {
-    padding: 24px 20px;
+    padding: 18px 16px 14px;
     font-size: 1.15rem;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -108,11 +108,48 @@ body {
     border-bottom: 1px solid var(--color-sidebar-brand-border);
 }
 
+.sidebar-brand-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.sidebar-brand-logo-wrap {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.sidebar-brand-logo {
+    max-width: 150px;
+    max-height: 92px;
+    width: auto;
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.sidebar-brand-subtitle {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-sidebar-text);
+}
+
 .sidebar-nav {
     display: flex;
     flex-direction: column;
     padding: 18px 12px;
-    gap: 4px;
+    gap: 8px;
 }
 
 .sidebar-link {
@@ -179,7 +216,7 @@ body {
 
 .card-header-flex {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     margin-bottom: 20px;
     flex-wrap: wrap;
@@ -377,12 +414,26 @@ th, td {
 
 td.acciones-col {
     display: flex;
-    min-width: 140px;
-    gap: 6px;
+    flex-wrap: nowrap;
+    gap: 8px;
     align-items: center;
     justify-content: flex-start;
-    white-space: nowrap;
+    padding: 8px 2px;
     border-bottom: none;
+}
+
+td.acciones-col .btn-sm {
+    padding: 4px 1px;
+    font-size: 0.72rem;
+}
+
+.catalog-table th:not(:first-child),
+.catalog-table td:not(:first-child) {
+    padding: 10px 8px;
+}
+
+.catalog-table td.acciones-col {
+    padding: 8px 2px;
 }
 
 tbody td {
@@ -393,20 +444,27 @@ tbody td {
     table-layout: fixed;
 }
 
-.catalog-name-col { width: 23%; }
-.catalog-category-col { width: 14%; }
-.catalog-price-col { width: 13%; }
-.catalog-minimum-col { width: 10%; }
-.catalog-stock-col { width: 12%; }
+.catalog-name-col { width: 27%; }
+.catalog-category-col { width: 12%; }
+.catalog-price-col { width: 12%; }
+.catalog-minimum-col { width: 8%; }
+.catalog-stock-col { width: 9%; }
 .catalog-status-col { width: 10%; }
-.catalog-actions-col { width: 18%; }
+.catalog-actions-col { width: 22%; }
 
-.product-name,
 .product-description {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.product-name {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 0.84rem;
+    line-height: 1.35;
+    white-space: normal;
 }
 
 .product-description {

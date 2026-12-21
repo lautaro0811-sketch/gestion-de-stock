@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -69,7 +70,14 @@
 </head>
 <body>
     <header class="text-center">
-        <div class="title">Tienda de limpieza</div>
+        <div style="margin-bottom: 4px;">
+            <img src="{% static 'img/logo_bribur.jpg' %}" alt="BriBur" width="60">
+        </div>
+        <div class="title">BRIBUR</div>
+        <div>de SILVA ALBERTO · CUIT: 20-28519800-4</div>
+        <div>Distribuidora de artículos de limpieza</div>
+        <div>71 N 935 · Tel: 2216374122</div>
+        <div>brilloburbuja@gmail.com</div>
         <div>Ticket de Venta</div>
         <div>----------------</div>
         <div>Nº Operación: {{ pedido.numero_operacion }}</div>

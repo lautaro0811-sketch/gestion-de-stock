@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -29,10 +30,24 @@
             font-weight: bold;
             color: #0f172a;
         }
+        .company-legal {
+            font-size: 9px;
+            font-weight: bold;
+            color: #334155;
+            margin-top: 2px;
+        }
         .company-info {
             font-size: 10px;
             color: #64748b;
             margin-top: 4px;
+        }
+        .company-brand-table td {
+            padding: 0;
+            vertical-align: middle;
+        }
+        .company-logo-cell {
+            width: 86px;
+            padding-right: 10px !important;
         }
         .doc-card {
             background-color: #f8fafc;
@@ -157,12 +172,22 @@
     <table class="header-table">
         <tr>
             <td width="55%">
-                <div class="company-name">[Nombre de tu Empresa / Distribuidora]</div>
-                <div class="company-info">
-                    Depósito y Venta Mayorista<br>
-                    Dirección Comercial 123 - Tel: (011) 4589-1000<br>
-                    contacto@tuempresa.com.ar
-                </div>
+                <table class="company-brand-table">
+                    <tr>
+                        <td class="company-logo-cell">
+                            <img src="{% static 'img/logo_bribur.jpg' %}" alt="BriBur" width="76">
+                        </td>
+                        <td>
+                            <div class="company-name">BRIBUR</div>
+                            <div class="company-legal">SILVA ALBERTO · CUIT: 20-28519800-4</div>
+                            <div class="company-info">
+                                Distribuidora de artículos de limpieza<br>
+                                Calle 71 N 935 - Tel: 2216374122<br>
+                                brilloburbuja@gmail.com
+                            </div>
+                        </td>
+                    </tr>
+                </table>
             </td>
             <td width="45%">
                 <div class="doc-card">
