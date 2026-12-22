@@ -12,6 +12,15 @@ El sistema fue desarrollado con **Python** y **Django**, utilizando **SQLite** c
 
 La versión online reproduce prácticamente todas las funcionalidades de la aplicación entregada al cliente y se utiliza como entorno de demostración y testeo.
 
+### Credenciales de acceso
+
+La aplicación cuenta con un usuario de demostración para que puedas explorar sus funcionalidades.
+
+| Campo | Credencial |
+| :--- | :--- |
+| **Usuario** | `demo` |
+| **Contraseña** | `Demo123.` |
+
 ## Capturas de pantalla
 
 ### Control de Inventario
