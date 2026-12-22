@@ -11,23 +11,184 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import re
+import secrets
+import sys
+import tempfile
 from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-dev-only-change-in-production')
+# Detección explícita de entorno:
+# - Escritorio: ejecutable PyInstaller (sys.frozen) o bandera explícita CONTROLSTOCK_DESKTOP=1
+# - Pruebas automatizadas: manage.py test
+IS_DESKTOP = getattr(sys, "frozen", False) or (
+    os.environ.get("CONTROLSTOCK_DESKTOP", "").lower() in ("1", "true", "yes")
+)
+IS_TEST = "test" in sys.argv
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
+DEBUG = os.environ.get("DEBUG", "False").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver", 'gestion-de-stock-24qv.onrender.com',
-    '.onrender.com',]
+
+_SECRET_KEY_PATTERN = re.compile(r"^[A-Za-z0-9_-]{50,}$")
+
+
+def _validate_secret_key(key: str, key_file: Path) -> str:
+    """Valida que la clave existente no esté vacía y tenga un formato coherente."""
+    if not key:
+        raise ImproperlyConfigured(
+            f"El archivo .secret_key en {key_file} está vacío y no se sobrescribirá automáticamente."
+        )
+    if not _SECRET_KEY_PATTERN.fullmatch(key):
+        raise ImproperlyConfigured(
+            f"El archivo .secret_key en {key_file} tiene un formato inválido y no se sobrescribirá automáticamente."
+        )
+    return key
+
+
+def _read_and_validate_secret_key(key_file: Path) -> str:
+    """Lee y valida el contenido de .secret_key."""
+    try:
+        stored_key = key_file.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ImproperlyConfigured(
+            f"No se pudo leer el archivo .secret_key en {key_file}: {exc}"
+        ) from exc
+    return _validate_secret_key(stored_key, key_file)
+
+
+def _publish_exclusive(tmp_path: Path, key_file: Path) -> None:
+    """Publica tmp_path en key_file de forma atómica y exclusiva sin sobrescribir."""
+    try:
+        os.link(tmp_path, key_file)
+    except (PermissionError, NotImplementedError):
+        if os.name != "nt":
+            raise
+        # En Windows, os.rename() es atómico y falla con FileExistsError si key_file existe.
+        os.rename(tmp_path, key_file)
+
+
+def _get_or_create_desktop_secret_key() -> str:
+    """Obtiene o crea de forma atómica una SECRET_KEY persistente en AppData para escritorio."""
+    db_path = os.environ.get("CONTROLSTOCK_DB_PATH")
+    if db_path:
+        key_dir = Path(db_path).resolve().parent
+    else:
+        key_dir = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "ControlStock"
+
+    try:
+        key_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise ImproperlyConfigured(
+            f"No se pudo acceder o crear el directorio para .secret_key en {key_dir}: {exc}"
+        ) from exc
+
+    key_file = key_dir / ".secret_key"
+
+    if key_file.exists():
+        return _read_and_validate_secret_key(key_file)
+
+    lock_file = key_dir / ".secret_key.lock"
+    new_key = secrets.token_urlsafe(50)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=key_dir,
+            prefix=".secret_key.",
+            suffix=".tmp",
+            delete=False,
+        ) as f:
+            tmp_path = Path(f.name)
+            f.write(new_key)
+            f.flush()
+            os.fsync(f.fileno())
+
+        with open(lock_file, "a+b") as lf:
+            if os.name == "nt":
+                msvcrt.locking(lf.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
+            try:
+                if key_file.exists():
+                    return _read_and_validate_secret_key(key_file)
+                _publish_exclusive(tmp_path, key_file)
+                return new_key
+            except FileExistsError:
+                return _read_and_validate_secret_key(key_file)
+            finally:
+                if os.name == "nt":
+                    lf.seek(0)
+                    msvcrt.locking(lf.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
+    except ImproperlyConfigured:
+        raise
+    except OSError as exc:
+        raise ImproperlyConfigured(
+            f"No se pudo crear el archivo .secret_key en {key_file}: {exc}"
+        ) from exc
+    finally:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
+def _resolve_secret_key() -> str:
+    env_key = os.environ.get("SECRET_KEY", "").strip()
+    if env_key:
+        return env_key
+    if IS_DESKTOP:
+        return _get_or_create_desktop_secret_key()
+    if DEBUG or IS_TEST:
+        return secrets.token_urlsafe(50)
+    raise ImproperlyConfigured(
+        "La variable de entorno SECRET_KEY es obligatoria en producción cuando DEBUG=False."
+    )
+
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = _resolve_secret_key()
+
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "testserver",
+    "gestion-de-stock-24qv.onrender.com",
+]
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://gestion-de-stock-24qv.onrender.com",
+]
+if RENDER_EXTERNAL_HOSTNAME:
+    origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(origin)
+
+# Protecciones HTTPS y cookies seguras únicamente en producción web (no escritorio ni dev/test)
+IS_WEB_PRODUCTION = not DEBUG and not IS_DESKTOP and not IS_TEST
+if IS_WEB_PRODUCTION:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_CONTENT_TYPE_NOSNIFF = True
 
 
 # Application definition
