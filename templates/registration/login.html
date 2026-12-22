@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | BriBur</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'img/logo_bribur.jpg' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=21">
+    <style>
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: var(--bg-main, #f4f6f9);
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+        }
+        .login-brand {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .login-brand img {
+            width: 84px;
+            height: 84px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+        }
+        .login-brand h1 {
+            font-size: 1.25rem;
+            margin: 0 0 0.25rem 0;
+            color: #1f2937;
+        }
+        .login-brand p {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin: 0;
+        }
+        .login-form .form-group {
+            margin-bottom: 1rem;
+        }
+        .login-form label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+        .login-form input[type="text"],
+        .login-form input[type="password"] {
+            width: 100%;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+        }
+        .login-form input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .login-submit {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            background: #1e3a8a;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        .login-submit:hover {
+            background: #1d4ed8;
+        }
+        .login-error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-card" aria-label="Inicio de sesión">
+            <div class="login-brand">
+                <img src="{% static 'img/logo_bribur.jpg' %}" alt="BriBur - Control de Stock">
+                <h1>Control de Stock</h1>
+                <p>Demo web · Ingresá tus credenciales</p>
+            </div>
+
+            {% if form.errors %}
+                <div class="login-error" role="alert">
+                    Usuario o contraseña incorrectos. Verificá los datos e intentá nuevamente.
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'login' %}" class="login-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="id_username">Usuario</label>
+                    <input type="text" name="username" id="id_username" autocomplete="username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="id_password">Contraseña</label>
+                    <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+                </div>
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+                <button type="submit" class="login-submit">Ingresar</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

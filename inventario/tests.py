@@ -2075,11 +2075,11 @@ class OrdenesCompraServicesTest(TestCase):
     def test_orden_compra_pdf_view_retorna_pdf_descargable(self):
         orden = self.crear_orden()
         html = render_to_string("inventario/pdf/orden_compra.html", {"orden": orden})
-        self.assertIn("SILVA ALBERTO (BRIBUR)", html)
-        self.assertIn("20-28519800-4", html)
-        self.assertIn("71 N 935", html)
-        self.assertIn("2216374122", html)
-        self.assertIn("brilloburbuja@gmail.com", html)
+        self.assertIn("EMPRESA DEMO", html)
+        self.assertIn("00-00000000-0", html)
+        self.assertIn("Av. Ejemplo 123", html)
+        self.assertIn("011-0000-0000", html)
+        self.assertIn("contacto@ejemplo.com", html)
         self.assertIn("logo_bribur.jpg", html)
 
         response = self.client.get(
@@ -2420,12 +2420,12 @@ class PedidosViewsAndFormsTest(TestCase):
         )
 
         remito_html = render_to_string("inventario/pdf/remito_v2.html", {"pedido": pedido})
-        self.assertIn("BRIBUR", remito_html)
-        self.assertIn("SILVA ALBERTO", remito_html)
-        self.assertIn("20-28519800-4", remito_html)
-        self.assertIn("71 N 935", remito_html)
-        self.assertIn("2216374122", remito_html)
-        self.assertIn("brilloburbuja@gmail.com", remito_html)
+        self.assertIn("EMPRESA DEMO", remito_html)
+        self.assertIn("Razón Social Demo", remito_html)
+        self.assertIn("00-00000000-0", remito_html)
+        self.assertIn("Av. Ejemplo 123", remito_html)
+        self.assertIn("011-0000-0000", remito_html)
+        self.assertIn("contacto@ejemplo.com", remito_html)
         self.assertIn("logo_bribur.jpg", remito_html)
 
         with patch(
